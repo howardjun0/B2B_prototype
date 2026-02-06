@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>룩픽 AI UX - 모듈 버전</title>
+
+  <link rel="stylesheet" href="./styles/base.css" />
+  <link rel="stylesheet" href="./styles/layout.css" />
+  <link rel="stylesheet" href="./styles/components.css" />
+  <link rel="stylesheet" href="./styles/step1.css" />
+  <link rel="stylesheet" href="./styles/step2.css" />
+  <link rel="stylesheet" href="./styles/step3.css" />
+  <link rel="stylesheet" href="./styles/step4.css" />
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>룩픽 AI 대용량 주문 UX 프로토타입</h1>
+      <p class="sub">모듈 분해 버전</p>
+    </header>
+
+    <section id="progress" class="progress"></section>
+
+    <div class="top-nav">
+      <button id="prevBtn" class="secondary">이전</button>
+      <button id="nextBtn">다음</button>
+    </div>
+
+    <!-- STEP 1 -->
+    <section class="step active" id="step-1">
+      <h2>1) 주문 시작</h2>
+      <div class="card">
+        <h3>주문 종류</h3>
+        <label><input type="radio" name="orderType" value="top_only"> 상의만</label>
+        <label><input type="radio" name="orderType" value="bottom_only"> 하의만</label>
+        <label><input type="radio" name="orderType" value="both" checked> 상의 + 하의</label>
+      </div>
+    </section>
+
+    <!-- STEP 2 -->
+    <section class="step" id="step-2">
+      <h2>2) 파일 넣기</h2>
+      <div id="uploadModeHint" class="note">현재: 상의/하의 모두 업로드 가능</div>
+
+      <div class="upload-grid">
+        <div class="card" id="topCard">
+          <h3>상의 이미지 업로드</h3>
+          <input id="topInput" type="file" accept=".png,.jpg,.jpeg,.webp,image/*" multiple />
+          <div class="count" id="topCount">0개</div>
+        </div>
+
+        <div class="card" id="bottomCard">
+          <h3>하의 이미지 업로드</h3>
+          <input id="bottomInput" type="file" accept=".png,.jpg,.jpeg,.webp,image/*" multiple />
+          <div class="count" id="bottomCount">0개</div>
+        </div>
+      </div>
+
+      <div class="card row">
+        <button id="btnMock" class="secondary">샘플 데이터 넣기</button>
+        <button id="btnClear" class="secondary">초기화</button>
+      </div>
+
+      <div class="card">
+        <h3>업로드 요약</h3>
+        <div id="uploadSummary">아직 데이터가 없습니다.</div>
+      </div>
+    </section>
+
+    <!-- STEP 3 -->
+    <section class="step" id="step-3">
+      <h2>3) 표 일괄 수정 + 매칭 편집</h2>
+
+      <div class="pair-head card">
+        <div><b>총 매칭 행:</b> <span id="pairCount">0</span></div>
+      </div>
+
+      <div class="two-pane">
+        <div class="panel card">
+          <h3>상의 표 (좌측)</h3>
+
+          <div class="side-bulk">
+            <label>범위
+              <select id="topBulkScope">
+                <option value="selected">선택 행</option>
+                <option value="all">전체 행</option>
+              </select>
+            </label>
+            <label>기장
+              <select id="topBulkLength">
+                <option value="">(기장 변경 안 함)</option>
+                <option value="auto">auto</option>
+                <option value="crop">crop</option>
+                <option value="regular">regular</option>
+                <option value="long">long</option>
+              </select>
+            </label>
+            <label>추천 이미지
+              <select id="topBulkRec">
+                <option value="">(추천 이미지 변경 안 함)</option>
+                <option value="__original">원본으로 되돌리기</option>
+              </select>
+            </label>
+            <button id="topBulkApply">일괄 적용</button>
+            <button id="topSelectAll" class="secondary">전체선택</button>
+            <button id="topClearSelection" class="secondary">선택해제</button>
+            <button id="topDeleteSelected" class="secondary">선택 삭제</button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>선택</th>
+                  <th>순서</th>
+                  <th>파일명</th>
+                  <th>이미지</th>
+                  <th>종류</th>
+                  <th>기장</th>
+                  <th>출처</th>
+                  <th>추천 이미지</th>
+                </tr>
+              </thead>
+              <tbody id="topBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel card">
+          <h3>하의 표 (우측)</h3>
+
+          <div class="side-bulk">
+            <label>범위
+              <select id="bottomBulkScope">
+                <option value="selected">선택 행</option>
+                <option value="all">전체 행</option>
+              </select>
+            </label>
+            <label>기장
+              <select id="bottomBulkLength">
+                <option value="">(기장 변경 안 함)</option>
+                <option value="auto">auto</option>
+                <option value="bermuda">bermuda</option>
+                <option value="ankle">ankle</option>
+                <option value="full">full</option>
+              </select>
+            </label>
+            <label>추천 이미지
+              <select id="bottomBulkRec">
+                <option value="">(추천 이미지 변경 안 함)</option>
+                <option value="__original">원본으로 되돌리기</option>
+              </select>
+            </label>
+            <button id="bottomBulkApply">일괄 적용</button>
+            <button id="bottomSelectAll" class="secondary">전체선택</button>
+            <button id="bottomClearSelection" class="secondary">선택해제</button>
+            <button id="bottomDeleteSelected" class="secondary">선택 삭제</button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>선택</th>
+                  <th>순서</th>
+                  <th>파일명</th>
+                  <th>이미지</th>
+                  <th>종류</th>
+                  <th>기장</th>
+                  <th>출처</th>
+                  <th>추천 이미지</th>
+                </tr>
+              </thead>
+              <tbody id="bottomBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 4 -->
+    <section class="step" id="step-4">
+      <h2>4) 모델/포즈/배경 설정</h2>
+
+      <div class="card">
+        <div class="style-bulk">
+          <label>범위
+            <select id="styleBulkScope">
+              <option value="selected">선택 행</option>
+              <option value="all">전체 행</option>
+            </select>
+          </label>
+
+          <div class="bulk-group">
+            <label>모델 추가</label>
+            <select id="styleBulkModelAdd"></select>
+            <div id="styleBulkModelChips" class="chip-list"></div>
+          </div>
+
+          <div class="bulk-group">
+            <label>포즈 추가</label>
+            <select id="styleBulkPoseAdd"></select>
+            <div id="styleBulkPoseChips" class="chip-list"></div>
+          </div>
+
+          <label>배경
+            <select id="styleBulkBg"></select>
+          </label>
+
+          <button id="styleBulkApply">일괄 적용</button>
+          <button id="styleSelectAll" class="secondary">전체선택</button>
+          <button id="styleClearSelection" class="secondary">선택해제</button>
+          <button id="styleDeleteSelected" class="secondary">선택 삭제</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>선택</th>
+                <th>번호</th>
+                <th>상의 이미지</th>
+                <th>하의 이미지</th>
+                <th>모델 (복수)</th>
+                <th>포즈 (복수)</th>
+                <th>배경</th>
+              </tr>
+            </thead>
+            <tbody id="styleBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 5 -->
+    <section class="step" id="step-5">
+      <h2>5) 주문 시트 확인</h2>
+
+      <div class="card control-bar">
+        <div class="control-left">
+          <button id="reviewSelectAll" class="secondary">전체선택</button>
+          <button id="reviewClearSelection" class="secondary">선택해제</button>
+          <button id="reviewDeleteSelected" class="secondary">선택삭제</button>
+        </div>
+        <div class="control-right">
+          <span>총 필요 크래딧: <b id="reviewTotalCredits">0</b></span>
+          <button id="submitOrderBtn">제작 주문하기</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>선택</th>
+                <th>번호</th>
+                <th>상의 파일명</th>
+                <th>상의 이미지</th>
+                <th>상의 기장</th>
+                <th>하의 파일명</th>
+                <th>하의 이미지</th>
+                <th>하의 기장</th>
+                <th>선택한 모델</th>
+                <th>선택한 포즈</th>
+                <th>배경</th>
+                <th>행 크래딧</th>
+              </tr>
+            </thead>
+            <tbody id="reviewBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
